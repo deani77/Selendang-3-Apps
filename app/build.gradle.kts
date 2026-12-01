@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "com.selendang3.app"
     compileSdk {
-        version = release(37) { minorApiLevel = 0 }
+        version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
         applicationId = "com.selendang3.app"
