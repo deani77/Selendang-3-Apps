@@ -30,8 +30,27 @@ object EstateServer {
             connection.readTimeout = 15000
             connection.setRequestProperty("Authorization", "Bearer ${accessToken.trim()}")
             connection.setRequestProperty("Accept", "application/json")
-            require(connection.responseCode == 200) { "Server did not provide an update. Check the address and access token." }
+            val status = connection.responseCode
+            if (status != 200) throw EstateDownloadException(
+                if (status == 401 || status == 403) "Server rejected the access token (HTTP $status). Ask the administrator to check access."
+                else "Estate server returned HTTP $status. Try again later or contact the administrator."
+            )
             return connection.inputStream.use { EstatePackages.read(it) }
         } finally { connection.disconnect() }
     }
 }
+
+class EstateDownloadException(message: String) : java.io.IOException(message)
+
+// Fixed messages avoid exposing server addresses, credentials or response bodies.
+fun estateDownloadFailure(failure: Exception): String = when (failure) {
+    is EstateDownloadException -> failure.message!!
+    is java.net.SocketTimeoutException -> "Estate download timed out. Check your connection and try again."
+    is javax.net.ssl.SSLException -> "Could not verify a secure connection. Check the trusted server address and certificate."
+    is java.net.MalformedURLException -> "Enter a valid full HTTPS update address."
+    is java.nio.charset.CharacterCodingException -> "The downloaded snapshot is not valid UTF-8. Ask the administrator to validate it."
+    is java.io.IOException -> "Could not connect to the estate server. Check your connection and server address."
+    is IllegalArgumentException, is org.json.JSONException, is java.time.DateTimeException ->
+        "The address, token or downloaded snapshot is invalid. Check the connection details or ask the administrator to validate the snapshot."
+    else -> "Estate download failed. Try again or contact the administrator."
+} + " Saved estate data is unchanged."

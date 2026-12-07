@@ -10,7 +10,7 @@ Android and iOS download complete estate snapshots through Settings → Estate D
 4. Browse downloaded records offline. Null cells display Pending; measured zero is preserved as zero.
 5. On Android, use Export Estate Data to save a private copy of the current snapshot. Current mobile screens cannot re-import that file. Both stores retain a previous snapshot internally, without a user-facing rollback control.
 
-Updates require a strictly higher positive integer revision. Duplicate or older revisions are rejected, including at the database transaction boundary. Invalid files, failed downloads and cancelled previews leave the saved dataset intact. A revision orders snapshots, not individual rows; the administrator must carry forward all current data. Structural validation cannot establish the accuracy of estate figures. Resolve the known source discrepancies before publishing official updates.
+Replacing saved data requires a strictly higher positive integer revision. Checking an equal revision reports that the phone is up to date; an older revision is rejected. The apply boundary rejects both duplicate and older revisions, even if the saved revision changes after preview. Invalid files, failed downloads and cancelled previews leave the saved dataset intact. A revision orders snapshots, not individual rows; the administrator must carry forward all current data. Structural validation cannot establish the accuracy of estate figures. Resolve the known source discrepancies before publishing official updates.
 
 ## Shared file/API format
 

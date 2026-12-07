@@ -19,6 +19,7 @@ SUITES = {
                   [TESTS / "EstateDashboardChecks.swift", *sorted(TESTS.glob("DashboardSummaryChecks.swift"))]),
     "crop-history": (MODELS, [TESTS / "CropHistoryChecks.swift"]),
     "tools": ([SOURCE / "PlanterCalculations.swift"], [TESTS / "PlanterToolsChecks.swift"]),
+    "storage": (MODELS + [SOURCE / "EstateSyncTransport.swift", SOURCE / "EstateReferenceStore.swift"], [TESTS / "EstateReferenceStoreChecks.swift"]),
     "sync": (MODELS + [SOURCE / "EstateSyncTransport.swift"], [TESTS / "SyncTransportChecks.swift"]),
 }
 
