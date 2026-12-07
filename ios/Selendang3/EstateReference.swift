@@ -177,6 +177,8 @@ struct EstateCropReport: Decodable {
     let totals: EstateCropTotals
 }
 struct EstateCropTotals: Decodable {
+    let areaHa: Double?
+    let sentToMillYtdMt: Double?
     let sentToMillMtdMtPerHa: Double?
     let hectaresToday: Double?
     let hectaresMtd: Double?

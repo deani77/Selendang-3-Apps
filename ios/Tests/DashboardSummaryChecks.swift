@@ -95,3 +95,22 @@ let historicalSummary = EstateDashboardData(
 precondition(historicalSummary.panels.first { $0.title == "YPH" }!.rows.last! == ["2026 YTD", "25.00", "Pending"])
 precondition(historicalSummary.panels.first { $0.title == "Kos FFB/TAN" }!.rows[0] == ["Operation Cost", "123.00", "Pending"])
 print("Shared dashboard summaries: values, Pending/zero, budget achievement, source periods and Kuala Lumpur boundaries passed")
+
+// Fictional December report supersedes a separate November YPH summary.
+func checkLatestCropYtd(_ reportDate: String, tonnes: Any, area: Any, expected: String,
+                        achievement: String, today: String = "2026-12-08T00:00:00Z") throws {
+    var input = summaryFixture()
+    input["cropProductionReport"] = ["reportDate": reportDate,
+        "totals": ["sentToMillYtdMt": tonnes, "areaHa": area]] as [String: Any]
+    let reference = try EstateReference.parse(JSONSerialization.data(withJSONObject: input))
+    let model = EstateDashboardData(reference: reference, today: ISO8601DateFormatter().date(from: today)!)
+    precondition(model.operationalCards[0].rows[2][1] == expected)
+    precondition(model.operationalCards[0].rows[3][1] == achievement)
+    precondition(model.homeRows[0].note.contains("YTD through " + reportDate + ": " + expected))
+}
+try checkLatestCropYtd("2026-12-06", tonnes: 28000, area: 1000, expected: "28.00", achievement: "93.33")
+try checkLatestCropYtd("2026-11-29", tonnes: 27000, area: 1000, expected: "27.00", achievement: "90.00")
+try checkLatestCropYtd("2026-12-06", tonnes: 0, area: 1000, expected: "0.00", achievement: "0.00")
+try checkLatestCropYtd("2026-12-06", tonnes: NSNull(), area: 1000, expected: "Pending", achievement: "Pending")
+try checkLatestCropYtd("2026-12-06", tonnes: 28000, area: 0, expected: "Pending", achievement: "93.33")
+print("Latest crop report YTD includes December, retains dated prior-month totals, zero and missing-value rules")

@@ -112,4 +112,26 @@ class HomeDashboardDataTest {
         val future = operationalDashboardCards(input, LocalDate.of(2026, 8, 1))
         assertEquals("Pending", future[3].metrics.single().value)
     }
+    @Test fun latestCropReportSupersedesOlderYphAndKeepsItsExactCutoff() {
+        val date = LocalDate.of(2026, 12, 8)
+        for ((reportDate, tonnes, area, expected, progress) in listOf(
+            listOf("2026-12-06", "28000", "1000", "28.00", "93.33"),
+            listOf("2026-11-29", "27000", "1000", "27.00", "90.00"),
+            listOf("2026-12-06", "0", "1000", "0.00", "0.00"),
+            listOf("2026-12-06", "null", "1000", "Pending", "Pending"),
+            listOf("2026-12-06", "28000", "0", "Pending", "93.33")
+        )) {
+            val json = """{"cropProductionReport":{"reportDate":"$reportDate","totals":{"sentToMillYtdMt":$tonnes,"areaHa":$area}}}"""
+            val input = fixture(month = 11).copy(json = json)
+            val crop = operationalDashboardCards(input, date).first()
+            assertEquals(expected, crop.metrics[2].value)
+            assertEquals(progress, crop.metrics[3].value)
+            assertTrue(crop.period.startsWith("YTD through $reportDate"))
+            assertTrue(homeDashboardRows(input, date)[0].detail.contains("YTD through $reportDate: $expected"))
+        }
+        for (reportDate in listOf("2026-12-09", "2025-12-31")) {
+            val input = fixture(month = 11).copy(json = """{"cropProductionReport":{"reportDate":"$reportDate","totals":{"sentToMillYtdMt":28000,"areaHa":1000}}}""")
+            assertEquals("25.00", operationalDashboardCards(input, date).first().metrics[2].value)
+        }
+    }
 }
