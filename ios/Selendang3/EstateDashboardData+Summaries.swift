@@ -80,6 +80,22 @@ extension EstateDashboardData {
             }
             yieldPeriod = "YTD through " + formatter.string(from: calendar.date(from: DateComponents(year: year, month: source.throughMonth, day: 1))!)
         }
+        // YTD uses the latest dated estate total, including an incomplete current month.
+        // Monthly cards retain their current-month eligibility rules.
+        if let report = reference?.cropProductionReport, let date = reportDate(report.reportDate),
+           calendar.component(.year, from: date) == year {
+            let tonnes = nonnegative(report.totals.sentToMillYtdMt)
+            let area = nonnegative(report.totals.areaHa)
+            ytd = nil; annualBudgetProgress = nil
+            if let tonnes = tonnes, let area = area, area > 0 {
+                ytd = nonnegative(tonnes / area)
+            }
+            if let tonnes = tonnes, let source = reference?.yph, source.reportingYear == year,
+               let budget = source.fullYearBudgetTonnes, budget.isFinite, budget > 0 {
+                annualBudgetProgress = nonnegative(tonnes / budget * 100)
+            }
+            yieldPeriod = "YTD through " + report.reportDate
+        }
         let costPeriod = period("FFB cost YTD reporting period")
         let costValid = costPeriod != nil && costPeriod!.hasPrefix(String(year) + "-") && costPeriod! <= current &&
             overview("FFB cost budget year") == String(year)

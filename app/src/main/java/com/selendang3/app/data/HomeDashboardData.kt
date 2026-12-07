@@ -13,7 +13,7 @@ fun homeDashboardRows(update: EstatePackage?, today: LocalDate): List<HomeDashbo
         listOf(
             HomeDashboardRow("Crop Data · mt/ha",
                 label(month.minusMonths(1)) + ": " + number(reports.previousYield) + " · " + label(month) + " MTD: " + number(reports.current("sentToMillMtdMtPerHa")) + "\n" +
-                    yieldPeriod + ": " + number(yph?.actualYtdYph) + "\nYTD vs Year Budget: " +
+                    yieldPeriod + ": " + number(actualYtdYield) + "\nYTD vs Year Budget: " +
                     (annualBudgetProgress?.let { number(it) + "%" } ?: "Pending")),
             HomeDashboardRow("Upkeep and Manuring · %",
                 "Weeding: Pending · Manuring: " + (reports.manuringProgress?.let { number(it) + "%" } ?: "Pending")),
@@ -33,7 +33,7 @@ fun operationalDashboardCards(update: EstatePackage?, today: LocalDate): List<Op
             OperationalCard("Crop Production", listOf(
                 OperationalMetric(label(month.minusMonths(1)), number(reports.previousYield), "mt/ha"),
                 OperationalMetric(label(month) + " MTD", number(reports.current("sentToMillMtdMtPerHa")), "mt/ha"),
-                OperationalMetric("Actual YTD", number(yph?.actualYtdYph), "mt/ha"),
+                OperationalMetric("Actual YTD", number(actualYtdYield), "mt/ha"),
                 OperationalMetric("YTD / Year Budget", number(annualBudgetProgress), "%")
             ), yieldPeriod + (reports.cropDate?.let { " · MTD through $it" } ?: "")),
             OperationalCard("Harvesting Coverage", listOf(
@@ -75,12 +75,20 @@ private class DashboardSummary(update: EstatePackage?, today: LocalDate) {
             YearMonth.of(it.reportingYear, it.throughMonth) <= month &&
             it.matureAreaHa.isFinite() && it.matureAreaHa > 0
     }
-    val annualBudgetProgress = yph?.let { source ->
-        val actual = source.actualYtdTonnes?.takeIf { it.isFinite() && it >= 0 } ?: return@let null
-        val budget = source.fullYearBudgetTonnes?.takeIf { it.isFinite() && it > 0 } ?: return@let null
+    private val reportYtdDate = reports.ytdDate
+    private val actualYtdTonnes = if (reportYtdDate != null) reports.ytd("sentToMillYtdMt") else yph?.actualYtdTonnes
+    val actualYtdYield = if (reportYtdDate != null) {
+        val tonnes = actualYtdTonnes
+        val area = reports.ytd("areaHa")?.takeIf { it > 0 }
+        if (tonnes != null && area != null) (tonnes / area).takeIf { it.isFinite() } else null
+    } else yph?.actualYtdYph
+    val annualBudgetProgress = actualYtdTonnes?.let { actual ->
+        val budget = update?.yph?.takeIf { it.reportingYear == today.year }
+            ?.fullYearBudgetTonnes?.takeIf { it.isFinite() && it > 0 } ?: return@let null
         (actual / budget * 100).takeIf { it.isFinite() }
     }
-    val yieldPeriod = yph?.let { "YTD through " + label(YearMonth.of(it.reportingYear, it.throughMonth)) } ?: "YTD " + today.year
+    val yieldPeriod = reportYtdDate?.let { "YTD through $it" }
+        ?: yph?.let { "YTD through " + label(YearMonth.of(it.reportingYear, it.throughMonth)) } ?: "YTD " + today.year
     val costs = estateFfbCosts(update)?.takeIf { it.actualPeriod.year == today.year && it.actualPeriod <= month }
 }
 
@@ -91,6 +99,9 @@ private class OperationalReports(update: EstatePackage?, private val today: Loca
         return runCatching { LocalDate.parse(text) }.getOrNull()?.takeIf { it <= today && it.toString() == text }
     }
     private fun number(report: JSONObject?, key: String): Double? = (report?.opt(key) as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= 0 }
+    private val ytdCrop = root?.optJSONObject("cropProductionReport")?.takeIf { date(it)?.year == today.year }
+    val ytdDate: LocalDate? get() = date(ytdCrop)
+    fun ytd(key: String): Double? = number(ytdCrop?.optJSONObject("totals"), key)
     private val crop = root?.optJSONObject("cropProductionReport")?.takeIf { date(it)?.let { d -> YearMonth.from(d) == YearMonth.from(today) } == true }
     val cropDate: LocalDate? get() = date(crop)
     fun current(key: String): Double? = number(crop?.optJSONObject("totals"), key)
