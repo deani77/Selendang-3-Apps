@@ -61,3 +61,7 @@ Rainfall presents the latest five calendar years as vertical bars, with the exac
 ## Developer checks and sync helpers
 
 Run `python3 scripts/check-ios.py` from the repository root for the same source checks used by CI. See the [developer guide](DEVELOPMENT.md) for individual suites, adding checks and the responsibilities of the shared sync helpers.
+
+### Snapshot storage checks
+
+`python3 scripts/check-ios.py storage` checks snapshot persistence and reload, duplicate/older revision rejection, malformed-update preservation, corrupted-file recovery and failed-save preservation. It uses temporary files and isolated preferences; no network or saved app data is used. The full check runner and iOS CI include this suite.

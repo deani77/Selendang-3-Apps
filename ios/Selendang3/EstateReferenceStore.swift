@@ -8,9 +8,12 @@ final class EstateReferenceStore: ObservableObject {
     @Published private(set) var storageError: String?
     @Published private(set) var lastChecked: Date?
     private let url: URL
-    init() {
-        url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("estate-reference-v1.json")
-        lastChecked = UserDefaults.standard.object(forKey: "estate_last_checked") as? Date
+    private let defaults: UserDefaults
+    init(directory: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+         defaults: UserDefaults = .standard) {
+        url = directory.appendingPathComponent("estate-reference-v1.json")
+        self.defaults = defaults
+        lastChecked = defaults.object(forKey: "estate_last_checked") as? Date
         do {
             if FileManager.default.fileExists(atPath: url.path) { reference = try EstateReference.parse(Data(contentsOf: url)) }
         } catch { storageError = "Saved estate data could not be read. Download a new update to recover; the file is retained." }
@@ -35,7 +38,7 @@ final class EstateReferenceStore: ObservableObject {
         }
         let update = try EstateReference.parse(data)
         guard update.revision >= (reference?.revision ?? 0) else { throw ProductionError.invalid("Server estate data is older than the saved revision.") }
-        lastChecked = Date(); UserDefaults.standard.set(lastChecked, forKey: "estate_last_checked")
+        lastChecked = Date(); defaults.set(lastChecked, forKey: "estate_last_checked")
         return (update, data)
     }
     func apply(_ data: Data) throws {

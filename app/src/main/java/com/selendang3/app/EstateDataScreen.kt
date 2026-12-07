@@ -80,10 +80,10 @@ fun EstateDataControls() {
             try {
                 val update = withContext(Dispatchers.IO) { EstatePackages.parse(EstateServer.download(requestedAddress, requestedToken)) }
                 if (snapshot == null || update.revision > snapshot!!.revision) { source = "VPS"; preview = update }
-                else require(update.revision == snapshot!!.revision) { "Server estate revision is older than this phone." }
+                else if (update.revision < snapshot!!.revision) throw EstateDownloadException("Server estate revision is older than this phone. Ask the administrator for a current snapshot.")
                 message = if (preview != null) "Estate data downloaded. Review and confirm the new update." else "Estate data is up to date and available offline."
             } catch (cancelled: CancellationException) { throw cancelled
-            } catch (_: Exception) { message = "Estate download failed; saved estate data is unchanged."
+            } catch (failure: Exception) { message = estateDownloadFailure(failure)
             } finally { busy = false }
         }
     }, enabled = !busy && address.isNotBlank() && accessToken.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Sync Now") }
