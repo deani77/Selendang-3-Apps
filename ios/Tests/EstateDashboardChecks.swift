@@ -32,7 +32,15 @@ func dashboard(_ fixture: [String:Any], _ date: Date = october) throws -> [Estat
 }
 let panels = try dashboard(fixture)
 precondition(panel("Age Profile",panels).rows[0][1] == "100.00")
-precondition(panel("Age Profile",panels).rows[2][2] == "90.00%")
+precondition(panel("Age Profile",panels).rows[4][2] == "90.00%")
+for (index, ages) in [[0,3],[4,8],[9,15],[16,20],[21,24]].enumerated() {
+    var sample = fixture
+    var tables = sections
+    tables[2] = section("ages",["Field / category","Age / years"],[["A",String(ages[0])],["B",String(ages[1])]])
+    sample["sections"] = tables
+    let rows = panel("Age Profile",try dashboard(sample)).rows
+    precondition(rows.count == 5 && rows[index][2] == "100.00%")
+}
 precondition(panel("Average SPH",panels).rows[0][1] == "10.00")
 precondition(panel("Topography",panels).rows.count == 3)
 precondition(panel("Soil Type",panels).rows[0][3] == "Class III*")

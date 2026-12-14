@@ -23,6 +23,7 @@ import java.time.Month
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import com.selendang3.app.data.ageBandLabels
 
 @Composable
 internal fun ProfilePanels(ageProfile: EstateAgeProfile?, topography: EstateTopography?, yph: YphData?, averageSph: EstateAverageSph?, soilSeries: EstateSoilSeries?) {
@@ -30,14 +31,10 @@ internal fun ProfilePanels(ageProfile: EstateAgeProfile?, topography: EstateTopo
         if (ageProfile == null) {
             ChartPending("Palm age distribution")
             Text("Complete field ages and areas are required.", Modifier.padding(12.dp))
-            DashboardTable(listOf("Age category", "Area (ha)", "Share"), listOf(
-                listOf("Young · 1–5 years", Pending, Pending),
-                listOf("Prime · 6–23 years", Pending, Pending),
-                listOf("Old · >23 years", Pending, Pending),
-            ))
+            DashboardTable(listOf("Age category", "Area (ha)", "Share"), ageBandLabels.map { listOf(it, Pending, Pending) })
             MetricRow("Total area (ha)")
         } else {
-            val colors = listOf(Color(0xFF49ACC3), Color(0xFF4B8C42), Color(0xFFA46436))
+            val colors = listOf(Color(0xFF49ACC3), Color(0xFF4B8C42), Color(0xFFCAD858), Color(0xFF317059), Color(0xFFA46436))
             Canvas(Modifier.size(160.dp).align(Alignment.CenterHorizontally).padding(12.dp)) {
                 var angle = -90f
                 ageProfile.bands.forEachIndexed { index, band ->
