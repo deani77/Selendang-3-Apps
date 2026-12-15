@@ -31,6 +31,7 @@ func dashboard(_ fixture: [String:Any], _ date: Date = october) throws -> [Estat
     return EstateDashboardData(reference:try EstateReference.parse(data),today:date).panels
 }
 let panels = try dashboard(fixture)
+precondition(panel("Age Profile",panels).rows.map { $0[0] } == ["Immature\n0–3 years", "Young Mature\n4–8 years", "Early Prime\n9–15 years", "Late Prime\n16–20 years", "Old\n≥21 years"])
 precondition(panel("Age Profile",panels).rows[0][1] == "100.00")
 precondition(panel("Age Profile",panels).rows[4][2] == "90.00%")
 for (index, ages) in [[0,3],[4,8],[9,15],[16,20],[21,24]].enumerated() {

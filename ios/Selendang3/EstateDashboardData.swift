@@ -61,7 +61,7 @@ struct EstateDashboardData {
         return Self.number(area/total*100)+"%"
     }
     private var ages: EstateDashboardPanel {
-        let names = ["Immature · 0–3 years", "Young Mature · 4–8 years", "Early Prime · 9–15 years", "Late Prime · 16–20 years", "Old · ≥21 years"]
+        let names = ["Immature\n0–3 years", "Young Mature\n4–8 years", "Early Prime\n9–15 years", "Late Prime\n16–20 years", "Old\n≥21 years"]
         var sums = Array(repeating: 0.0, count: names.count), complete = true
         if let fields = fields, let t = table("ages") {
             for field in fields {

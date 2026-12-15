@@ -1,6 +1,6 @@
 package com.selendang3.app.data
 
-internal val ageBandLabels = listOf("Immature · 0–3 years", "Young Mature · 4–8 years", "Early Prime · 9–15 years", "Late Prime · 16–20 years", "Old · ≥21 years")
+internal val ageBandLabels = listOf("Immature\n0–3 years", "Young Mature\n4–8 years", "Early Prime\n9–15 years", "Late Prime\n16–20 years", "Old\n≥21 years")
 
 data class AgeBand(val label: String, val area: Double)
 data class EstateAgeProfile(val bands: List<AgeBand>) {
