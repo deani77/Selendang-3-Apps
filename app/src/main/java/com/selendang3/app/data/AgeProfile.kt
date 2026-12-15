@@ -1,5 +1,7 @@
 package com.selendang3.app.data
 
+internal val ageBandLabels = listOf("Immature · 0–3 years", "Young Mature · 4–8 years", "Early Prime · 9–15 years", "Late Prime · 16–20 years", "Old · ≥21 years")
+
 data class AgeBand(val label: String, val area: Double)
 data class EstateAgeProfile(val bands: List<AgeBand>) {
     val totalArea: Double get() = bands.sumOf { it.area }
@@ -28,20 +30,19 @@ fun estateAgeProfile(update: EstatePackage?): EstateAgeProfile? {
         val text = row.getOrNull(ageColumn) ?: return null
         val age = Regex("^(\\d+)\\s*(?:years?)?$", RegexOption.IGNORE_CASE)
             .matchEntire(text.trim())?.groupValues?.get(1)?.toIntOrNull() ?: return null
-        if (age < 1 || fieldAges.put(code, age) != null) return null
+        if (fieldAges.put(code, age) != null) return null
     }
     if (fieldAges.keys != fieldAreas.keys) return null
-    var young = 0.0
-    var prime = 0.0
-    var old = 0.0
-    for ((field, area) in fieldAreas) when (fieldAges.getValue(field)) {
-        in 1..5 -> young += area
-        in 6..23 -> prime += area
-        else -> old += area
+    val areas = DoubleArray(ageBandLabels.size)
+    for ((field, area) in fieldAreas) {
+        val index = when (fieldAges.getValue(field)) {
+            in 0..3 -> 0
+            in 4..8 -> 1
+            in 9..15 -> 2
+            in 16..20 -> 3
+            else -> 4
+        }
+        areas[index] += area
     }
-    return EstateAgeProfile(listOf(
-        AgeBand("Young · 1–5 years", young),
-        AgeBand("Prime · 6–23 years", prime),
-        AgeBand("Old · >23 years", old),
-    ))
+    return EstateAgeProfile(ageBandLabels.mapIndexed { i, label -> AgeBand(label, areas[i]) })
 }

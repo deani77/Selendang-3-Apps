@@ -61,14 +61,14 @@ struct EstateDashboardData {
         return Self.number(area/total*100)+"%"
     }
     private var ages: EstateDashboardPanel {
-        let names = ["Young · 1–5 years","Prime · 6–23 years","Old · >23 years"]
-        var sums = [0.0,0.0,0.0], complete = true
+        let names = ["Immature · 0–3 years", "Young Mature · 4–8 years", "Early Prime · 9–15 years", "Late Prime · 16–20 years", "Old · ≥21 years"]
+        var sums = Array(repeating: 0.0, count: names.count), complete = true
         if let fields = fields, let t = table("ages") {
             for field in fields {
                 let rows = t.rows.filter { cell($0,t,"Field / category") == field.code }
                 guard rows.count == 1, let text = cell(rows[0],t,"Age / years"),
-                      let age = Int(text.replacingOccurrences(of:" years",with:"").trimmingCharacters(in:.whitespaces)), age > 0 else { complete = false; break }
-                sums[age <= 5 ? 0 : age <= 23 ? 1 : 2] += field.area
+                      let age = Int(text.replacingOccurrences(of:" years",with:"").trimmingCharacters(in:.whitespaces)), age >= 0 else { complete = false; break }
+                sums[age <= 3 ? 0 : age <= 8 ? 1 : age <= 15 ? 2 : age <= 20 ? 3 : 4] += field.area
             }
         } else { complete = false }
         return EstateDashboardPanel(title:"Age Profile",headers:["Age category","Area (ha)","Share"],
