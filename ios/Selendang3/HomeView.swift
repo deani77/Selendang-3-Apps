@@ -1,5 +1,7 @@
 import SwiftUI
 
+private let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+
 struct HomeView: View {
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var estate = EstateReferenceStore.shared
@@ -132,7 +134,7 @@ struct HomeView: View {
             Text("S3 Estate Info").foregroundStyle(.secondary)
             if let data = estate.reference { Text("Estate revision \(data.revision) saved") }
             else { Text("No estate data saved") }
-            Text("v0.4 Alpha · iPhone and iPad\nEstate data and production drafts are saved offline")
+            Text("v\(appVersion) · iPhone and iPad\nEstate data and production drafts are saved offline")
                 .foregroundStyle(EstateTheme.accent)
         }
         .font(isPad ? .body : .footnote)
@@ -154,7 +156,7 @@ struct ModuleView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(title).font(.title.bold())
                 Text(title == "About"
-                     ? "S3 Estate Info\niPhone and iPad · v0.4 Alpha"
+                     ? "S3 Estate Info\niPhone and iPad · v\(appVersion)"
                      : "This section is awaiting implementation and verified estate records.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)

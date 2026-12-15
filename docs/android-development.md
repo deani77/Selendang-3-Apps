@@ -80,3 +80,9 @@ Keep actual estate records, financial/personnel information, credentials and dat
 - [Built-in Kotlin migration](https://developer.android.com/build/migrate-to-built-in-kotlin)
 - [Compose compiler Gradle plugin](https://developer.android.com/develop/ui/compose/compiler)
 - [Room releases](https://developer.android.com/jetpack/androidx/releases/room)
+
+## Version 1.0 release candidate
+
+The full Android workflow also builds an unsigned release APK. Verify the workflow commit, successful tests and archive digest before extracting it. Sign the unchanged release APK locally using Android SDK apksigner and the retained release keystore outside the checkout. Verify the signature and compare the certificate SHA-256 against the prior release before distribution. Keep an encrypted recovery copy of the keystore and its password separately. Never sign a debug APK for distribution.
+
+Alpha builds used temporary debug certificates. Before switching, export and verify a private snapshot backup, record any local-only information and confirm access to the estate server. Snapshot export does not cover all app data. If Android refuses the update, preserve the existing installation until recovery is confirmed. Check offline viewing, navigation, the five age bands and data persistence on a physical device before rollout.
