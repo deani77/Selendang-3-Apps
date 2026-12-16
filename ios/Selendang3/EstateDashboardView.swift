@@ -45,13 +45,17 @@ struct EstateDashboardView: View {
                 .accessibilityLabel(section.title+" comparison. Exact values are listed below.")
             }
             if section.rows.isEmpty { Text("Pending complete source records").padding(12) }
-            ScrollView(.horizontal) {
-                VStack(alignment:.leading,spacing:0) {
-                    tableRow(section.headers,bold:true)
-                    ForEach(section.rows.indices,id:\.self) { index in
-                        Divider(); tableRow(section.rows[index],bold:false)
-                    }
-                }.padding(8)
+            if section.title == "Age Profile" {
+                ageTable(section)
+            } else {
+                ScrollView(.horizontal) {
+                    VStack(alignment:.leading,spacing:0) {
+                        tableRow(section.headers,bold:true)
+                        ForEach(section.rows.indices,id:\.self) { index in
+                            Divider(); tableRow(section.rows[index],bold:false)
+                        }
+                    }.padding(8)
+                }
             }
             if !section.note.isEmpty { Text(section.note).font(.footnote).foregroundStyle(.secondary).padding(12) }
         }
@@ -59,6 +63,36 @@ struct EstateDashboardView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(EstateTheme.border, lineWidth: 1))
     }
+    private func ageTable(_ section: EstateDashboardPanel) -> some View {
+        ScrollView(.horizontal) {
+            Grid(alignment: .trailing, horizontalSpacing: 18, verticalSpacing: 9) {
+                GridRow {
+                    Text(section.headers[0]).gridColumnAlignment(.leading)
+                    Text(section.headers[1])
+                    Text(section.headers[2])
+                }.fontWeight(.semibold)
+                ForEach(section.rows.indices, id: \.self) { i in
+                    Divider().gridCellUnsizedAxes(.horizontal)
+                    let row = section.rows[i]
+                    let lines = row[0].components(separatedBy: "\n")
+                    GridRow {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(lines[0]).fontWeight(.medium)
+                            if lines.count > 1 {
+                                Text(lines[1]).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                        Text(row[1]).monospacedDigit()
+                        Text(row[2]).monospacedDigit()
+                    }.accessibilityElement(children: .combine)
+                }
+            }
+            .font(.subheadline)
+            .fixedSize()
+            .padding(12)
+        }
+    }
+
     private func tableRow(_ cells: [String], bold: Bool) -> some View {
         HStack(alignment:.top,spacing:12) {
             ForEach(cells.indices,id:\.self) { index in

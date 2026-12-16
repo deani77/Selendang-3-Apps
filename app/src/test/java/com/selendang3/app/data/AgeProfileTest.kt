@@ -12,6 +12,8 @@ class AgeProfileTest {
     @Test fun categoryBoundariesUseNewRanges() {
         val profile = estateAgeProfile(data(listOf(0, 3, 4, 8, 9, 15, 16, 20, 21, 24)))!!
         assertEquals(listOf(2.0, 2.0, 2.0, 2.0, 2.0), profile.bands.map { it.area })
+        assertEquals(listOf("Immature\n0–3 years", "Young Mature\n4–8 years", "Early Prime\n9–15 years", "Late Prime\n16–20 years", "Old\n≥21 years"),
+            profile.bands.map { it.label })
         assertEquals(10.0, profile.totalArea, 0.0001)
     }
     @Test fun incompleteOrNegativeAgeDoesNotShowFalseZeroShares() {

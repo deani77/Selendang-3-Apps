@@ -1,6 +1,10 @@
 package com.selendang3.app
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -26,12 +30,42 @@ import java.util.Locale
 import com.selendang3.app.data.ageBandLabels
 
 @Composable
+private fun AgeProfileTable(rows: List<List<String>>) {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = maxOf(maxWidth, 304.dp * scale)
+        Column(Modifier.horizontalScroll(rememberScrollState())) {
+            Column(Modifier.width(width).padding(horizontal = 12.dp)) {
+                (listOf(listOf("Age category", "Area (ha)", "Share")) + rows).forEachIndexed { i, row ->
+                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1.7f)) {
+                            Text(row[0].substringBefore('\n'), style = MaterialTheme.typography.bodySmall,
+                                fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Medium)
+                            if (i > 0) Text(row[0].substringAfter('\n'), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        for (value in row.drop(1)) {
+                            Text(value, Modifier.weight(1f), textAlign = TextAlign.End,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun ProfilePanels(ageProfile: EstateAgeProfile?, topography: EstateTopography?, yph: YphData?, averageSph: EstateAverageSph?, soilSeries: EstateSoilSeries?) {
     DashboardPanel("Age Profile") {
         if (ageProfile == null) {
             ChartPending("Palm age distribution")
             Text("Complete field ages and areas are required.", Modifier.padding(12.dp))
-            DashboardTable(listOf("Age category", "Area (ha)", "Share"), ageBandLabels.map { listOf(it, Pending, Pending) })
+            AgeProfileTable(ageBandLabels.map { listOf(it, Pending, Pending) })
             MetricRow("Total area (ha)")
         } else {
             val colors = listOf(Color(0xFF49ACC3), Color(0xFF4B8C42), Color(0xFFCAD858), Color(0xFF317059), Color(0xFFA46436))
@@ -43,8 +77,7 @@ internal fun ProfilePanels(ageProfile: EstateAgeProfile?, topography: EstateTopo
                     angle += sweep
                 }
             }
-            DashboardTable(listOf("Age category", "Area (ha)", "Share"),
-                ageProfile.bands.map { band -> listOf(band.label,
+            AgeProfileTable(ageProfile.bands.map { band -> listOf(band.label,
                     String.format(Locale.US, "%,.2f", band.area),
                     String.format(Locale.US, "%.2f%%", band.area / ageProfile.totalArea * 100)) })
             Text("Total area: " + String.format(Locale.US, "%,.2f ha", ageProfile.totalArea),
